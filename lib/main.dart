@@ -44,18 +44,25 @@ class _SpeedometerScreenState extends State<SpeedometerScreen>
     _updateAnimation(0);
   }
 
-  void _updateAnimation(double newSpeed) {
-    final target = newSpeed.clamp(0, 200);
-    _speedAnimation = Tween<double>(
-      begin: _currentSpeed,
-      end: target,
-    ).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutQuart),
-    )..addListener(() => setState(() {}));
+ void _updateAnimation(double newSpeed) {
+  // 1. Use double bounds so clamp() returns a double
+  final double target = newSpeed.clamp(0.0, 200.0);
 
-    _currentSpeed = target;
-    _controller.forward(from: 0);
-  }
+  // 2. Rebuild the Tween with the new target
+  _speedAnimation = Tween<double>(
+    begin: _currentSpeed,
+    end: target,
+  ).animate(
+    CurvedAnimation(parent: _controller, curve: Curves.easeOutQuart),
+  )..addListener(() => setState(() {}));
+
+  // 3. Update your state field
+  _currentSpeed = target;
+
+  // 4. Pass a double to forward()
+  _controller.forward(from: 0.0);
+}
+
 
   @override
   void dispose() {
